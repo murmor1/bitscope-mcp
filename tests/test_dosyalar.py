@@ -51,14 +51,28 @@ def test_readme_genel_ve_durust():
         assert parca in durum, parca
     assert "L5" not in durum and "MHz" not in durum                  # ölçülmeyen hiçbir şey bu bölümde doğrulanmış gibi geçmesin
     assert metin.count("https://support.bitscope.com/X37HPRRV/") == 3      # DSO bölümü, port uyarısı, İngilizce özet
+    for yasak in ("Türkçe yazarsınız", "Türkçe konuşarak", "Türkçe cümleyle"):       # dil şart gibi sunulmasın
+        assert yasak not in metin, yasak
+    for parca in ("kendi dilinizde yazarsınız", "Türkçe yazmak zorunda değilsiniz", "hata iletileri Türkçedir",
+                  "Biz yalnızca Türkçe\nistemlerle denedik", "only Turkish prompts were tested",
+                  "Tool names, descriptions and messages are in **Turkish**"):
+        assert parca in metin, parca
+    assert metin.startswith("# BitScope Micro MCP — osiloskobu konuşarak kullanın\n")
     assert "henüz hiç denenmedi" not in metin                        # gerçek kartta denendi; eski ifade kalmasın
-    for ad in ("ornek_1khz_sinus.png", "claude_ornek_sohbet.png"):
+    for ad in ("ornek_1khz_sinus.png", "claude_ornek_sohbet.png", "bitscope_dso.png"):
         assert (KOK / "docs" / ad).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), ad
+    jpg = (KOK / "docs" / "bitscope_micro_takim.jpg").read_bytes()
+    assert jpg.startswith(b"\xff\xd8\xff") and b"Exif" not in jpg       # EXIF'siz
+    dso = (KOK / "docs" / "bitscope_dso.png").read_bytes()
+    assert not any(t in dso for t in (b"tEXt", b"iTXt", b"zTXt", b"eXIf"))   # üstverisiz
+    assert int.from_bytes(dso[20:24], "big") == 466                   # kimlik içeren durum çubuğu kırpılmış (özgün 483)
     # ana görsel (sohbet ekran görüntüsü) en üstte: örnek istemlerden, güvenlik uyarısından ve düz grafikten önce
-    sira = [metin.index(p) for p in ("**Bu nedir?**", "(docs/claude_ornek_sohbet.png)", "**Örnek istemler**",
+    sira = [metin.index(p) for p in ("**Bu nedir?**", "(docs/claude_ornek_sohbet.png)", "(docs/bitscope_micro_takim.jpg)",
+                                     "**Örnek istemler**",
                                      "Güvenlik uyarısı", "## Doğrulama durumu", "(docs/ornek_1khz_sinus.png)")]
-    assert sira == sorted(sira) and sira[1] < 1500, sira
-    assert re.findall(r"\]\((docs/[^)]+)\)", metin) == ["docs/claude_ornek_sohbet.png", "docs/ornek_1khz_sinus.png"]
+    assert sira == sorted(sira) and sira[1] < 1800, sira
+    assert re.findall(r"\]\((docs/[^)]+)\)", metin) == [
+        "docs/claude_ornek_sohbet.png", "docs/bitscope_micro_takim.jpg", "docs/bitscope_dso.png", "docs/ornek_1khz_sinus.png"]
 
 
 def test_lisans_ve_yer_tutucu_kalmadi():
@@ -75,9 +89,11 @@ def test_lisans_ve_yer_tutucu_kalmadi():
 
 
 # ---- Kişisel bilgi / sır denetimi (depo herkese açık yayımlanır) ---------------
-# Yasaklı özel dizgeler (ad, soyad, aygıt seri numarası) burada AÇIK YAZILMAZ; yalnızca
+# Yasaklı özel dizgeler (ad, soyad, aygıt seri numarası, kart kimlikleri, ilan numarası) burada AÇIK YAZILMAZ; yalnızca
 # sha256'larının ilk 6 hanesi tutulur (kısa özet, dizgenin kendisini ele vermez).
-_YASAK_OZET = {"03c89c", "ec3f81", "ec5f9e", "136537", "0a68b5"}
+_YASAK_OZET = {"03c89c", "ec3f81", "ec5f9e", "136537", "0a68b5",
+               # DSO durum çubuğundaki karta ait iki kimlik ve eski ilan numarası (ikili dosyalarda da aranır)
+               "48965f", "8c4bc1", "8f3a25", "cb4799", "eb815c"}
 # Not: support.bitscope.com/X37HPRRV/ ürüne (BitScope Micro) özel genel destek sayfasıdır; kişisel bilgi değildir.
 _IZINLI_UZUN = set(SCOPETHING_SHA256.values())
 _KALIPLAR = {
@@ -105,7 +121,7 @@ def test_kisisel_bilgi_ve_sir_yok():
         for ad, kalip in _KALIPLAR.items():
             for m in re.finditer(kalip, metin):
                 bulgular.append(f"{goreli}: {ad}: {m.group(0)[:40]!r}")
-        if goreli.suffix != ".png":                                   # ikili dosyada rastgele bayt dizileri anlamsız
+        if goreli.suffix not in (".png", ".jpg"):                                 # ikili dosyada rastgele bayt dizileri anlamsız
             for m in re.finditer(r"\b(?:[0-9a-fA-F]{32,}|[A-Za-z0-9+/]{40,}={0,2})(?![\w+/])", metin):
                 d = m.group(0)                                         # anahtar/özet benzeri uzun dizge
                 karisik = re.search(r"\d", d) and re.search(r"[a-z]", d) and re.search(r"[A-Z]", d)
