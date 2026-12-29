@@ -1,0 +1,33 @@
+# Sanal ortam ve Python artıkları
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Çalışma çıktıları (port adı, klasör yolu, aygıt seri numarası içerebilir)
+yakalamalar/
+donanim_testi_log.txt
+donanim_testi_sonuc.json
+donanim_testi_grafik.png
+donanim_testi_kurulum.txt
+donanim_testi_stderr.txt
+_to_delete/
+
+# Yerel ayar ve sırlar
+.env
+.env.*
+claude_desktop_config.json
+
+# İşletim sistemi ve düzenleyici artıkları
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+*~
+*.swp
+.idea/
+.vscode/
