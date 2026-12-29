@@ -1,11 +1,15 @@
-# BitScope Micro MCP — osiloskobu Türkçe konuşarak kullanın
+# BitScope Micro MCP — osiloskobu konuşarak kullanın
 
 **Bu nedir?** BitScope Micro (BS05), bilgisayara USB ile takılan küçük bir osiloskoptur:
 bir devredeki gerilimin zamanla nasıl değiştiğini ölçer. Bu depo, o kartı bir yapay zekâ
 uygulamasına bağlayan küçük bir programdır (bir "MCP sunucusu"). Kurduktan sonra
-düğmelerle, menülerle uğraşmazsınız; ne istediğinizi Türkçe yazarsınız, yapay zekâ kartı
+düğmelerle, menülerle uğraşmazsınız; ne istediğinizi kendi dilinizde yazarsınız, yapay zekâ kartı
 sizin yerinize kullanır: sinyali yakalar, frekansını ve gerilimini ölçer, grafiğini çizer,
 CSV'ye kaydeder, kartın dahili sinyal üretecini çalıştırır.
+
+Hangi dilde yazdığınız yapay zekâya bağlıdır; Türkçe yazmak zorunda değilsiniz. Bu
+sunucunun araç adları, açıklamaları ve hata iletileri Türkçedir. Biz yalnızca Türkçe
+istemlerle denedik.
 
 **Yalnızca Claude'a özgü değildir.** [MCP](https://modelcontextprotocol.io) açık bir
 standarttır; bu sunucu, MCP destekleyen diğer yapay zekâ uygulamalarıyla da (stdio
@@ -13,10 +17,10 @@ standarttır; bu sunucu, MCP destekleyen diğer yapay zekâ uygulamalarıyla da 
 [Claude Desktop](https://claude.ai/download) ile denedik; başka bir MCP istemcisinde
 kurulum adımları o uygulamanın belgelerine göre yapılır.
 
-![Tek bir Türkçe cümleyle gerçek BitScope Micro kartından alınan ölçüm: solda Claude sohbeti ve ölçüm tablosu, sağda 1 kHz sinüs grafiği](docs/claude_ornek_sohbet.png)
+![Tek bir cümleyle gerçek BitScope Micro kartından alınan ölçüm: solda Claude sohbeti ve ölçüm tablosu, sağda 1 kHz sinüs grafiği](docs/claude_ornek_sohbet.png)
 
 **Yukarıdaki ekran görüntüsü gerçektir:** gerçek bir BitScope Micro kartıyla, yapay
-zekâya (burada Claude) yazılan **tek bir Türkçe cümleyle** alındı. Yazılan cümle aynen şuydu:
+zekâya (burada Claude) yazılan **tek bir cümleyle** alındı. Yazılan cümle aynen şuydu:
 
 > "BitScope ile 1 kHz sinüs üret, A kanalından ölç ve grafiğini görsel olarak göster"
 
@@ -24,7 +28,11 @@ Osiloskopta hiçbir ayara elle dokunulmadı; gerilim aralığını, zaman pencer
 tetiklemeyi yazılım (otomatik ayar) kendisi seçti; yapay zekâ sonucu tabloya döktü
 (1000,0 Hz; 3,30 V tepeden tepeye) ve grafiği gösterdi. Tek ön hazırlık: kartın L4 çıkışını CH A girişine bağlayan kablo.
 
-**Örnek istemler** (yapay zekâya aynen yazabilirsiniz):
+![BitScope Micro (BS05), BNC prob adaptörü, USB kablosu ve test klipsleri](docs/bitscope_micro_takim.jpg)
+
+*BitScope Micro (BS05), BNC prob adaptörü, USB kablosu ve test klipsleri.*
+
+**Örnek istemler** (yapay zekâya aynen ya da kendi dilinizde yazabilirsiniz):
 
 - "BitScope ile 1 kHz sinüs üret, A kanalından ölç ve grafiğini görsel olarak göster."
   *(gerçek kartta çalıştırıldı; yukarıdaki ekran görüntüsü bu istemin sonucudur —
@@ -68,14 +76,15 @@ kullanmayın.
 ## English summary
 
 An unofficial [MCP](https://modelcontextprotocol.io) server that lets an AI assistant
-operate a **BitScope Micro (BS05)** USB oscilloscope in natural language.
+operate a **BitScope Micro (BS05)** USB oscilloscope in natural language (any language
+the AI understands; only Turkish prompts were tested).
 Works with any MCP client that supports stdio servers; tested with Claude Desktop.
 Tool names, descriptions and messages are in **Turkish**.
 Tools: capture (analog A/B, logic L0–L7), autoset, frequency/voltage measurements, PNG
 plot, CSV export, waveform generator and clock generator.
 Built on the unmodified [scopething](https://github.com/jonathanhogg/scopething) driver
 (BSD 2-Clause). Python 3.10+, pyserial, numpy, matplotlib.
-The screenshot at the top is a real session: one Turkish sentence ("generate a 1 kHz
+The screenshot at the top is a real session: one sentence, here in Turkish ("generate a 1 kHz
 sine, measure it on channel A and show the plot") produced the table and the plot.
 Tested on a single BS05 board on Windows 10 only; see "Doğrulama durumu" for what was
 tested. Analog inputs: −7.5 V to +10.8 V direct (−75 V to +108 V with a 10:1 probe);
@@ -89,6 +98,11 @@ Not affiliated with BitScope. No warranty.
 Bu kart yapay zekâ olmadan da, BitScope'un kendi ücretsiz yazılımı **BitScope DSO** ile
 normal bir osiloskop olarak kullanılabilir. Yazılım ve ürün belgeleri BitScope Micro
 destek sayfasındadır: <https://support.bitscope.com/X37HPRRV/>
+
+![BitScope DSO 3.0 ekranı: solda sinyal üreteci, ortada osiloskop görünümünde sinüs dalgası](docs/bitscope_dso.png)
+
+*BitScope'un kendi yazılımı BitScope DSO 3.0'ın ekranı: solda sinyal üreteci (4 kHz sinüs),
+ortada osiloskop görünümü (CH A'da sinüs dalgası), altta zaman tabanı ve kanal ayarları.*
 
 BitScope DSO ile bu sunucu aynı anda çalışamaz (seri portu aynı anda yalnızca bir program
 açabilir); birini kullanırken diğerini kapatın.
@@ -374,6 +388,8 @@ dek yalnızca Linux'ta çalıştırıldı (Windows'ta pytest çalıştırılmad�
 - `tests/` — pytest testleri
 - `docs/claude_ornek_sohbet.png` — baştaki ekran görüntüsü (gerçek kartla Claude sohbeti)
 - `docs/ornek_1khz_sinus.png` — aynı ölçümün grafiği (gerçek karttan)
+- `docs/bitscope_micro_takim.jpg` — ürün fotoğrafı (kart, BNC adaptörü, kablo, klipsler)
+- `docs/bitscope_dso.png` — BitScope DSO ekran görüntüsü
 - `LICENSE` — bu deponun kendi kodunun lisansı (MIT)
 - `requirements.txt`, `requirements-dev.txt`, `pytest.ini`, `.gitignore`
 
