@@ -80,7 +80,18 @@ sine, measure it on channel A and show the plot") produced the table and the plo
 Tested on a single BS05 board on Windows 10 only; see "Doğrulama durumu" for what was
 tested. Analog inputs: −7.5 V to +10.8 V direct (−75 V to +108 V with a 10:1 probe);
 logic inputs: 3.3 V / 5 V levels. Never connect mains voltage.
+The board also works without AI using BitScope's own DSO software; see the BitScope Micro
+support page (BitScope DSO and product documentation): <https://support.bitscope.com/X37HPRRV/>
 Not affiliated with BitScope. No warranty.
+
+## BitScope'un kendi yazılımı (BitScope DSO)
+
+Bu kart yapay zekâ olmadan da, BitScope'un kendi ücretsiz yazılımı **BitScope DSO** ile
+normal bir osiloskop olarak kullanılabilir. Yazılım ve ürün belgeleri BitScope Micro
+destek sayfasındadır: <https://support.bitscope.com/X37HPRRV/>
+
+BitScope DSO ile bu sunucu aynı anda çalışamaz (seri portu aynı anda yalnızca bir program
+açabilir); birini kullanırken diğerini kapatın.
 
 ## Doğrulama durumu
 
@@ -149,7 +160,8 @@ Kart bilgisayara bir FTDI USB-seri dönüştürücü (VID 0403, PID 6001) olarak
 3. Sunucu bu portu kendiliğinden bulur. Bilgisayarda birden çok FTDI aygıtı varsa portu
    `BITSCOPE_PORT` ile verin.
 
-**BitScope DSO (ya da portu kullanan başka bir program) kapalı olmalıdır**; port aynı
+**BitScope DSO ([BitScope Micro destek sayfası](https://support.bitscope.com/X37HPRRV/))
+ya da portu kullanan başka bir program kapalı olmalıdır**; port aynı
 anda yalnızca bir program tarafından açılabilir.
 
 ### Karta bağlanmadan deneme (benzetim)
@@ -370,7 +382,8 @@ dek yalnızca Linux'ta çalıştırıldı (Windows'ta pytest çalıştırılmad�
 - Gerçek kartta henüz denenmemiş olanların denenmesi (L5 pini, kare/üstel dalga, MHz
   saat, iptal/zaman aşımı davranışı, başka sistemler)
 - Kalibrasyon (sürücüde var; scipy gerektirir, araç olarak sunulmadı)
-- UART / I2C / SPI çözümleme
+- UART / I2C / SPI çözümleme (bu sunucuda yok; bu tür işler için BitScope'un kendi
+  yazılımı BitScope DSO'ya bakın)
 - Süresiz bekleyen tek atış (single-shot) tetik
 
 ## Lisans ve kaynaklar
