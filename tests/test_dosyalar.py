@@ -31,13 +31,26 @@ def test_readme_genel_ve_durust():
                   "doğrulanamadı", "BITSCOPE_BAUD", "FTDI", "BitScope DSO", "7e2b262", "BSD 2-Clause", "L4", "L5",
                   "Sonraki adımlar", "pytest",
                   "## Doğrulama durumu", "tek bir BitScope Micro BS05 kartında", "Windows 10 (10.0.19045)", "BS000501",
-                  "**Doğrulanmadı:**", "kalibre edilmemiştir", "Güvenlik uyarısı", "220", "−5,5 V … +8 V",
+                  "kalibre edilmemiştir", "Güvenlik uyarısı", "220/230 V", "ASLA ölçmeyin", "325 V", "−5,5 V … +8 V",
+                  "−7,5 V … +10,8 V", "10:1", "−75 V … +108 V", "3,3 V / 5 V", "L0–L5", "yalıtımsız",
+                  "farnell.com/datasheets/1868040.pdf", "−7.5 V to +10.8 V", "Never connect mains",
+                  "MCP destekleyen diğer yapay zekâ uygulamalarıyla", "### MCP destekleyen diğer uygulamalar",
+                  "Biz\n[Claude Desktop](https://claude.ai/download) ile denedik", "Windows (Windows 10'da denendi)",
+                  "any MCP client that supports stdio servers; tested with Claude Desktop",
+                  "## BitScope'un kendi yazılımı (BitScope DSO)", "<https://support.bitscope.com/X37HPRRV/>",
                   "## English summary", "No warranty", "garanti", "docs/ornek_1khz_sinus.png", "scopething/LICENSE",
                   "docs/claude_ornek_sohbet.png", "hiçbir ayara elle dokunulmadı", "MIT lisansı",
                   '"BitScope ile 1 kHz sinüs üret, A kanalından ölç ve grafiğini görsel olarak göster"',
                   "https://github.com/murmor1/bitscope-mcp"):
         assert parca in metin, parca
     assert re.search(r"L4\*\* — doğrulandı \(tek kartta", metin) and re.search(r"L5\*\* — doğrulanmadı", metin)
+    assert "**Doğrulanmadı:**" not in metin and "is not verified" not in metin   # liste sahibinin isteğiyle kaldırıldı
+    assert "denenen tek sistem" not in metin and "Windows 10/11" not in metin and "Windows 11" not in metin
+    durum = metin[metin.index("## Doğrulama durumu"):metin.index("## Gerekenler")]
+    for parca in ("**Doğrulandı (tek kartta, bu ortamda):**", "1,67 V", "sahte bir cihaza"):
+        assert parca in durum, parca
+    assert "L5" not in durum and "MHz" not in durum                  # ölçülmeyen hiçbir şey bu bölümde doğrulanmış gibi geçmesin
+    assert metin.count("https://support.bitscope.com/X37HPRRV/") == 3      # DSO bölümü, port uyarısı, İngilizce özet
     assert "henüz hiç denenmedi" not in metin                        # gerçek kartta denendi; eski ifade kalmasın
     for ad in ("ornek_1khz_sinus.png", "claude_ornek_sohbet.png"):
         assert (KOK / "docs" / ad).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), ad
@@ -62,9 +75,10 @@ def test_lisans_ve_yer_tutucu_kalmadi():
 
 
 # ---- Kişisel bilgi / sır denetimi (depo herkese açık yayımlanır) ---------------
-# Yasaklı özel dizgeler (ad, aygıt seri numarası, karta özel kod) burada AÇIK YAZILMAZ; yalnızca
+# Yasaklı özel dizgeler (ad, soyad, aygıt seri numarası) burada AÇIK YAZILMAZ; yalnızca
 # sha256'larının ilk 6 hanesi tutulur (kısa özet, dizgenin kendisini ele vermez).
-_YASAK_OZET = {"03c89c", "ec3f81", "ec5f9e", "136537", "d61927", "0a68b5", "baa7f9"}
+_YASAK_OZET = {"03c89c", "ec3f81", "ec5f9e", "136537", "0a68b5"}
+# Not: support.bitscope.com/X37HPRRV/ ürüne (BitScope Micro) özel genel destek sayfasıdır; kişisel bilgi değildir.
 _IZINLI_UZUN = set(SCOPETHING_SHA256.values())
 _KALIPLAR = {
     "Windows kullanıcı yolu": r"[A-Za-z]:[\\/]+Users[\\/]",
