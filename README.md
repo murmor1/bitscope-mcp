@@ -1,17 +1,22 @@
 # BitScope Micro MCP — osiloskobu Türkçe konuşarak kullanın
 
 **Bu nedir?** BitScope Micro (BS05), bilgisayara USB ile takılan küçük bir osiloskoptur:
-bir devredeki gerilimin zamanla nasıl değiştiğini ölçer. Bu depo, o kartı
-[Claude Desktop](https://claude.ai/download) uygulamasına bağlayan küçük bir programdır
-(bir "MCP sunucusu"). Kurduktan sonra düğmelerle, menülerle uğraşmazsınız; ne istediğinizi
-Türkçe yazarsınız, yapay zekâ kartı sizin yerinize kullanır: sinyali yakalar, frekansını
-ve gerilimini ölçer, grafiğini çizer, CSV'ye kaydeder, kartın dahili sinyal üretecini
-çalıştırır.
+bir devredeki gerilimin zamanla nasıl değiştiğini ölçer. Bu depo, o kartı bir yapay zekâ
+uygulamasına bağlayan küçük bir programdır (bir "MCP sunucusu"). Kurduktan sonra
+düğmelerle, menülerle uğraşmazsınız; ne istediğinizi Türkçe yazarsınız, yapay zekâ kartı
+sizin yerinize kullanır: sinyali yakalar, frekansını ve gerilimini ölçer, grafiğini çizer,
+CSV'ye kaydeder, kartın dahili sinyal üretecini çalıştırır.
+
+**Yalnızca Claude'a özgü değildir.** [MCP](https://modelcontextprotocol.io) açık bir
+standarttır; bu sunucu, MCP destekleyen diğer yapay zekâ uygulamalarıyla da (stdio
+üzerinden MCP sunucusu çalıştırabilen herhangi bir istemciyle) kullanılabilir. Biz
+[Claude Desktop](https://claude.ai/download) ile denedik; başka bir MCP istemcisinde
+kurulum adımları o uygulamanın belgelerine göre yapılır.
 
 ![Tek bir Türkçe cümleyle gerçek BitScope Micro kartından alınan ölçüm: solda Claude sohbeti ve ölçüm tablosu, sağda 1 kHz sinüs grafiği](docs/claude_ornek_sohbet.png)
 
-**Yukarıdaki ekran görüntüsü gerçektir:** gerçek bir BitScope Micro kartıyla, Claude'a
-yazılan **tek bir Türkçe cümleyle** alındı. Yazılan cümle aynen şuydu:
+**Yukarıdaki ekran görüntüsü gerçektir:** gerçek bir BitScope Micro kartıyla, yapay
+zekâya (burada Claude) yazılan **tek bir Türkçe cümleyle** alındı. Yazılan cümle aynen şuydu:
 
 > "BitScope ile 1 kHz sinüs üret, A kanalından ölç ve grafiğini görsel olarak göster"
 
@@ -19,7 +24,7 @@ Osiloskopta hiçbir ayara elle dokunulmadı; gerilim aralığını, zaman pencer
 tetiklemeyi yazılım (otomatik ayar) kendisi seçti; yapay zekâ sonucu tabloya döktü
 (1000,0 Hz; 3,30 V tepeden tepeye) ve grafiği gösterdi. Tek ön hazırlık: kartın L4 çıkışını CH A girişine bağlayan kablo.
 
-**Örnek istemler** (Claude'a aynen yazabilirsiniz):
+**Örnek istemler** (yapay zekâya aynen yazabilirsiniz):
 
 - "BitScope ile 1 kHz sinüs üret, A kanalından ölç ve grafiğini görsel olarak göster."
   *(gerçek kartta çalıştırıldı; yukarıdaki ekran görüntüsü bu istemin sonucudur —
@@ -30,22 +35,29 @@ tetiklemeyi yazılım (otomatik ayar) kendisi seçti; yapay zekâ sonucu tabloya
 
 ## ⚠️ Güvenlik uyarısı — önce bunu okuyun
 
-- **Yalnızca düşük gerilimli devrelerde kullanın** (pil, USB, 3,3 V / 5 V elektronik
-  kartlar, Arduino, Raspberry Pi vb.).
-- **Şebeke gerilimini (220/230 V priz) ve yüksek gerilimi ASLA ölçmeyin.** Prize takılı
-  cihazların içini, güç kaynaklarının şebeke tarafını, flaş/CRT/mikrodalga devrelerini
-  ölçmeyin. Bu kart yalıtımlı değildir; ölümcül elektrik çarpması, yangın ve bilgisayarın
-  bozulması riski vardır.
-- **Giriş aralığı:** bu yazılım analog girişlerde (CH A, CH B) en çok **−5,5 V … +8 V**
-  arasını ölçecek biçimde ayarlanır; bunun dışındaki gerilimleri bağlamayın. Lojik
-  hatların (L0–L7) ve analog girişlerin dayanabileceği en yüksek gerilimler bu projede
-  **doğrulanmadı**; kesin sınırlar için BitScope'un kendi belgelerine bakın, emin
-  değilseniz 0–3,3 V içinde kalın.
+- **Analog girişler (CH A, CH B), doğrudan bağlantı: en çok −7,5 V … +10,8 V.** Örneğin
+  9 V pil ya da ±5 V'luk bir ses devresi ölçülebilir. Daha yüksek gerilimler için 10:1
+  prob gerekir (resmî ölçekli aralık −75 V … +108 V); satıcı belgeleri 12 V'un üstü için
+  10:1 prob kullanılmasını söyler.
+- **Lojik girişler (L0–L5): yalnızca 3,3 V / 5 V lojik seviyeleri** (CMOS, TTL uyumlu).
+- **Şebeke gerilimini (220/230 V priz) ve yüksek gerilimi ASLA ölçmeyin.** 230 V şebekenin
+  tepe değeri yaklaşık 325 V'tur; bu, 10:1 probla ölçülebilen aralığın bile çok üstündedir.
+  Prize takılı cihazların içini, güç kaynaklarının şebeke tarafını, flaş/CRT/mikrodalga
+  devrelerini ölçmeyin. Kartın USB tarafından yalıtımlı olduğu belirtilmemiştir; yalıtımsız
+  varsayın. Ölümcül elektrik çarpması, yangın ve bilgisayarın bozulması riski vardır.
+- **Bu yazılımın ölçüm aralığı:** yazılım şimdilik analog girişlerde **−5,5 V … +8 V**
+  arasını ölçecek biçimde ayarlanır (sürücünün güvenli aralığı). Bu, kartın resmî
+  aralığının tamamı değildir; sinyal bu aralığın dışına çıkarsa ölçüm kırpılır.
+- Giriş empedansı: analog 1 MΩ / 20 pF, lojik 100 kΩ / 5 pF.
 - Kartın şasesi (GND) USB üzerinden bilgisayarınızın şasesine bağlıdır. GND ucunu yalnızca
   ölçtüğünüz devrenin şasesine bağlayın; gerilim taşıyan bir noktaya bağlamak kısa devre
   yapar.
 - Sinyal ve saat üreteci 0–3,3 V çıkış verir; çıkışı başka bir çıkışa ya da besleme
   hattına bağlamayın.
+
+Yukarıdaki gerilim ve empedans değerlerinin kaynağı BitScope'un kendi belgeleridir: MP01
+"Mixed Signal Probe Adapter" veri sayfası
+(<https://www.farnell.com/datasheets/1868040.pdf>) ve BS05 özellik tablosu.
 
 **Resmî ürün değildir, garanti yoktur.** Bu proje BitScope firmasına ait değildir, onunla
 bağlantılı ya da onun tarafından onaylanmış değildir; bir bireyin hobi çalışmasıdır.
@@ -56,7 +68,8 @@ kullanmayın.
 ## English summary
 
 An unofficial [MCP](https://modelcontextprotocol.io) server that lets an AI assistant
-(Claude Desktop) operate a **BitScope Micro (BS05)** USB oscilloscope in natural language.
+operate a **BitScope Micro (BS05)** USB oscilloscope in natural language.
+Works with any MCP client that supports stdio servers; tested with Claude Desktop.
 Tool names, descriptions and messages are in **Turkish**.
 Tools: capture (analog A/B, logic L0–L7), autoset, frequency/voltage measurements, PNG
 plot, CSV export, waveform generator and clock generator.
@@ -64,8 +77,9 @@ Built on the unmodified [scopething](https://github.com/jonathanhogg/scopething)
 (BSD 2-Clause). Python 3.10+, pyserial, numpy, matplotlib.
 The screenshot at the top is a real session: one Turkish sentence ("generate a 1 kHz
 sine, measure it on channel A and show the plot") produced the table and the plot.
-Tested on a single BS05 board on Windows 10 only; see "Doğrulama durumu" for what is and
-is not verified. Low-voltage circuits only — never connect mains voltage.
+Tested on a single BS05 board on Windows 10 only; see "Doğrulama durumu" for what was
+tested. Analog inputs: −7.5 V to +10.8 V direct (−75 V to +108 V with a 10:1 probe);
+logic inputs: 3.3 V / 5 V levels. Never connect mains voltage.
 Not affiliated with BitScope. No warranty.
 
 ## Doğrulama durumu
@@ -97,17 +111,6 @@ A kanalı, 5 ms pencere; baştaki ekran görüntüsünün sağındaki grafik):
 
 Not: hiçbir şey bağlı değilken giriş yaklaşık 1,67 V okur; bu olağandır, arıza değildir.
 
-**Doğrulanmadı:**
-
-- Saat üretecinin çıkış pini (**L5** tahmindir; komut hatasız çalıştı ama çıkış ölçülmedi)
-- Kare ve üstel dalga şekillerinin ölçümü
-- MHz düzeyinde saat frekansları ve en yüksek örnekleme hızları
-- −5,5..8 V ölçüm aralığının uçları
-- Gerilim doğruluğu: ölçümler **kalibre edilmemiştir** (sürücünün varsayılan katsayıları)
-- Windows 10 dışındaki sistemler (Windows 11, Linux, macOS)
-- Aynı bilgisayarda birden çok kart, uzun süreli kullanım
-- İstek iptali ve zaman aşımı sonrasında gerçek kartın/portun davranışı
-
 Otomatik testler (`tests/`) donanım gerektirmez; gerçek sürücü kodunu **sahte bir cihaza**
 (`fake_device.py`) karşı çalıştırır. Sahte cihaz, sürücünün ne gönderip ne beklediği
 okunarak yazıldı. Bu testler sunucunun mantığını doğrular;
@@ -117,10 +120,9 @@ Bir sorun çıkarsa "Sorun giderme" bölümüne bakın.
 
 ## Gerekenler
 
-- Windows 10 (denenen tek sistem; Windows 11, Linux ve macOS'ta çalışması beklenir ama
-  denenmedi), Python 3.10 veya üstü
+- Windows (Windows 10'da denendi), Python 3.10 veya üstü
 - BitScope Micro (BS05) ve USB kablosu
-- Claude Desktop
+- MCP destekleyen bir yapay zekâ uygulaması (ör. Claude Desktop)
 
 ## Kurulum (Windows)
 
@@ -178,6 +180,18 @@ Dosyayı kaydedin, Claude Desktop'ı **tamamen kapatıp** (sistem tepsisindeki s
 de çıkın) yeniden açın. Araçlar listesinde "bitscope" görünmelidir.
 Kartsız denemek için `env` içine `"BITSCOPE_SIM": "1"` ekleyin.
 
+### MCP destekleyen diğer uygulamalar
+
+Sunucu standart bir stdio MCP sunucusudur. Başka bir MCP istemcisinde, o uygulamanın
+"MCP sunucusu ekle" ayarına şu üç bilgiyi girin (ayarın yeri ve biçimi için uygulamanın
+kendi belgelerine bakın):
+
+| Alan | Değer |
+|---|---|
+| Komut (command) | `<klasör>\.venv\Scripts\python.exe` |
+| Argüman (args) | `<klasör>\server.py` |
+| Ortam değişkenleri (env) | İsteğe bağlı: `BITSCOPE_PORT`, `BITSCOPE_BAUD`, `BITSCOPE_SIM`, `BITSCOPE_DATA_DIR`, `BITSCOPE_LOG` (aşağıdaki tablo) |
+
 ## Ortam değişkenleri
 
 | Değişken | Anlamı |
@@ -200,7 +214,7 @@ yanıt gelmezse sırayla 115200, 57600, 38400, 19200 denenir. Bağlanılan hız 
 | Araç | Ne yapar | Sınırlar |
 |---|---|---|
 | `durum` | Bağlanır; bağlantıyı, hızı, çalışan üreteci ve görünen portları bildirir. | — |
-| `yakala` | Dalga formu yakalar, ölçümleri döndürür. | Pencere 0,001–1000 ms; 50–6000 örnek; analog aralık −5,5..8 V |
+| `yakala` | Dalga formu yakalar, ölçümleri döndürür. | Pencere 0,001–1000 ms; 50–6000 örnek; analog ölçüm aralığı −5,5..8 V (yazılımın sınırı; kartın resmî giriş aralığı için baştaki güvenlik uyarısına bakın) |
 | `otomatik_ayar` | Gerilim aralığını ve pencereyi kendisi bulup yakalar (autoset). | Yaklaşık 3 Hz – 2 MHz periyodik sinyaller |
 | `grafik` | Son yakalamanın PNG grafiği. | Önce yakalama gerekir |
 | `kaydet_csv` | Son yakalamayı CSV'ye yazar. | Yalnızca veri klasörüne, yalnızca dosya adıyla |
@@ -353,8 +367,8 @@ dek yalnızca Linux'ta çalıştırıldı (Windows'ta pytest çalıştırılmad�
 
 ## Sonraki adımlar (bu sürümde yok)
 
-- "Doğrulama durumu"ndaki doğrulanmamış maddelerin gerçek kartta denenmesi (L5 pini,
-  kare/üstel dalga, MHz saat, iptal/zaman aşımı davranışı, başka sistemler)
+- Gerçek kartta henüz denenmemiş olanların denenmesi (L5 pini, kare/üstel dalga, MHz
+  saat, iptal/zaman aşımı davranışı, başka sistemler)
 - Kalibrasyon (sürücüde var; scipy gerektirir, araç olarak sunulmadı)
 - UART / I2C / SPI çözümleme
 - Süresiz bekleyen tek atış (single-shot) tetik
